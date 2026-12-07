@@ -1,842 +1,846 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- Bootstrap -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<!-- Font Awesome para iconos (opcional pero mejora el login) -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analizador Súper Kino TV · Leidsa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070b18; --bg2:#0b1225; --surface:#121a30; --surface2:#182240;
+    --line:#243056; --text:#eef1f9; --muted:#8b93ad;
+    --gold:#f5b642; --gold-hi:#ffd97a; --red:#e6392f; --red-hi:#ff5a4d;
+    --cold:#27324f; --blue:#4da3ff; --green:#39d98a; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 700px at 50% -10%, #16224a 0%, transparent 60%),
+      radial-gradient(900px 600px at 110% 10%, #2a1130 0%, transparent 55%),
+      var(--bg);
+    color:var(--text); font-family:'Inter',system-ui,sans-serif; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--gold)}
+  .wrap{max-width:880px;margin:0 auto;padding:22px 18px 60px}
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>DK Protech · seguridad & tecnología</title>
-    <style>
-        /* ========== ESTILOS DEL LOGIN (overlay modal) ========== */
-        #login-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.85);
-            backdrop-filter: blur(8px);
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s ease;
-        }
-        .login-container {
-            background: linear-gradient(145deg, #ffffff, #f0f2f5);
-            padding: 2rem;
-            border-radius: 32px;
-            width: 90%;
-            max-width: 420px;
-            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
-            text-align: center;
-            animation: fadeInUp 0.4s ease-out;
-            margin: 1rem;
-        }
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        .login-container h2 {
-            color: #1a3a5c;
-            margin-bottom: 1.5rem;
-            font-weight: bold;
-            border-left: none;
-        }
-        .login-container .logo-login {
-            font-size: 3rem;
-            margin-bottom: 0.5rem;
-        }
-        .login-container input {
-            width: 100%;
-            padding: 0.9rem;
-            margin: 0.7rem 0;
-            border: 2px solid #ddd;
-            border-radius: 50px;
-            font-size: 1rem;
-            transition: 0.2s;
-            box-sizing: border-box;
-        }
-        .login-container input:focus {
-            border-color: #e74c3c;
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(231,76,60,0.2);
-        }
-        .login-container button {
-            background: #e74c3c;
-            color: white;
-            border: none;
-            padding: 0.9rem;
-            width: 100%;
-            border-radius: 50px;
-            font-weight: bold;
-            font-size: 1.1rem;
-            margin-top: 1rem;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .login-container button:hover {
-            background: #c0392b;
-            transform: scale(0.98);
-        }
-        .login-container .register-link {
-            margin-top: 1.2rem;
-            font-size: 0.9rem;
-        }
-        .login-container .register-link a {
-            color: #1a3a5c;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: underline;
-        }
-        .login-container .error-msg {
-            color: #e74c3c;
-            font-size: 0.85rem;
-            margin-top: 0.5rem;
-            background: #ffe6e6;
-            padding: 0.5rem;
-            border-radius: 50px;
-        }
-        .btn-salir {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: #e74c3c;
-            color: white;
-            border: none;
-            border-radius: 50px;
-            padding: 10px 20px;
-            font-weight: bold;
-            cursor: pointer;
-            z-index: 1000;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            font-size: 0.9rem;
-            transition: 0.2s;
-        }
-        .btn-salir:hover {
-            background: #c0392b;
-            transform: scale(1.02);
-        }
-        @media (max-width: 550px) {
-            .login-container {
-                padding: 1.5rem;
-                width: 92%;
-            }
-            .btn-salir {
-                bottom: 15px;
-                right: 15px;
-                padding: 8px 16px;
-                font-size: 0.8rem;
-            }
-        }
+  .hero{padding:26px 0 10px;text-align:center}
+  .eyebrow{font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:.28em;
+    text-transform:uppercase;font-size:.72rem;color:var(--gold);
+    display:inline-flex;align-items:center;gap:9px}
+  .eyebrow::before,.eyebrow::after{content:"";height:1px;width:26px;background:linear-gradient(90deg,transparent,var(--gold))}
+  .eyebrow::after{background:linear-gradient(90deg,var(--gold),transparent)}
+  h1{font-family:'Anton',sans-serif;font-weight:400;
+    font-size:clamp(2.7rem,11vw,4.6rem);line-height:.9;margin:.28em 0 .12em;
+    letter-spacing:.01em;text-transform:uppercase;
+    background:linear-gradient(180deg,#fff 0%,#cdd6ef 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  h1 .kino{background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .rule{width:64px;height:4px;margin:14px auto 16px;border-radius:4px;
+    background:linear-gradient(90deg,var(--red),var(--gold))}
+  .lede{max-width:580px;margin:0 auto;color:var(--muted);font-size:1rem}
+  .schedule{margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .chip{font-size:.78rem;color:var(--muted);background:var(--surface);
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+  .chip b{color:var(--text);font-weight:600}
 
-        /* Estilos para el formulario de solicitud (tuyos intactos) */
-        .form-solicitud {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            padding: 2rem;
-            border-radius: 20px;
-            margin: 2rem 0;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-        }
-        .form-solicitud h2 {
-            color: #1a3a5c;
-            border-left: 5px solid #e74c3c;
-            padding-left: 15px;
-            margin-bottom: 1.5rem;
-        }
-        .form-group {
-            margin-bottom: 1rem;
-        }
-        .form-group label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 0.5rem;
-            color: #2c3e50;
-        }
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 0.8rem;
-            border: 2px solid #ddd;
-            border-radius: 10px;
-            font-size: 1rem;
-            transition: all 0.3s;
-            box-sizing: border-box;
-        }
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-            border-color: #e74c3c;
-            outline: none;
-            box-shadow: 0 0 5px rgba(231,76,60,0.3);
-        }
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-        .btn-enviar {
-            background: #e74c3c;
-            color: white;
-            padding: 1rem 2rem;
-            border: none;
-            border-radius: 50px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            width: 100%;
-        }
-        .btn-enviar:hover {
-            background: #c0392b;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-        .mensaje-form {
-            margin-top: 1rem;
-            padding: 0.8rem;
-            border-radius: 10px;
-            text-align: center;
-            font-weight: bold;
-        }
-        .mensaje-exito {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        .mensaje-error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-        @media (max-width: 768px) {
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-        }
-        /* Estilos existentes para servicios y otros elementos */
-        .servicios-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin: 1.5rem 0;
-        }
-        .servicio-card {
-            background: #f8f9fa;
-            padding: 1.5rem;
-            border-radius: 15px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        .servicio-card span {
-            font-size: 2rem;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 1rem 0;
-            overflow-x: auto;
-            display: block;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 0.8rem;
-            text-align: left;
-        }
-        th {
-            background: #1a3a5c;
-            color: white;
-        }
-        .btn-agregar, .btn-pagar, #vaciar-carrito {
-            background: #27ae60;
-            color: white;
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 25px;
-            cursor: pointer;
-        }
-        .btn-pagar {
-            background: #2980b9;
-        }
-        #vaciar-carrito {
-            background: #e67e22;
-        }
-        nav {
-            background: #1a3a5c;
-            padding: 1rem;
-            text-align: center;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 0.5rem;
-        }
-        nav a {
-            color: white;
-            margin: 0 0.3rem;
-            text-decoration: none;
-            padding: 0.3rem 0.6rem;
-            border-radius: 5px;
-            transition: background 0.2s;
-            font-size: 0.9rem;
-        }
-        nav a:hover {
-            background: #e74c3c;
-        }
-        header {
-            background: linear-gradient(135deg, #1a3a5c, #2c3e50);
-            color: white;
-            padding: 2rem;
-            text-align: center;
-        }
-        footer {
-            background: #1a3a5c;
-            color: white;
-            text-align: center;
-            padding: 1rem;
-            margin-top: 2rem;
-        }
-        .total-carrito {
-            font-size: 1.5rem;
-            font-weight: bold;
-            margin: 1rem 0;
-        }
-        .row-flex {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-        .row-flex input {
-            flex: 1;
-        }
-        /* Responsive para tablas en móvil */
-        @media (max-width: 650px) {
-            table, thead, tbody, th, td, tr {
-                display: block;
-            }
-            thead tr {
-                position: absolute;
-                top: -9999px;
-                left: -9999px;
-            }
-            tr {
-                margin-bottom: 1rem;
-                border: 1px solid #ccc;
-                border-radius: 12px;
-                padding: 0.5rem;
-            }
-            td {
-                border: none;
-                position: relative;
-                padding-left: 50%;
-                text-align: right;
-            }
-            td:before {
-                content: attr(data-label);
-                position: absolute;
-                left: 10px;
-                width: 45%;
-                text-align: left;
-                font-weight: bold;
-                color: #1a3a5c;
-            }
-        }
-        img, iframe, video {
-            max-width: 100%;
-            height: auto;
-        }
-        body {
-            overflow-x: hidden;
-        }
-        main {
-            padding: 0 1rem;
-        }
-        .pago-grid input, .pago-grid button {
-            width: 100%;
-            margin: 0.5rem 0;
-            padding: 0.8rem;
-            border-radius: 40px;
-            border: 1px solid #ccc;
-        }
-    </style>
+  .card{background:linear-gradient(180deg,var(--surface),var(--bg2));
+    border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-top:22px}
+  .card-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .num-tag{font-family:'Anton',sans-serif;font-size:1.05rem;color:var(--bg);
+    background:var(--gold);width:30px;height:30px;border-radius:9px;
+    display:grid;place-items:center;flex:none}
+  h2{font-family:'Oswald',sans-serif;font-weight:600;font-size:1.28rem;margin:0;letter-spacing:.01em}
+  .card-sub{color:var(--muted);font-size:.9rem;margin:2px 0 16px}
+
+  .prizes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .prize{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+  .prize .hits{font-family:'Oswald',sans-serif;font-weight:600;color:var(--muted);font-size:.86rem}
+  .prize .amt{font-family:'Oswald',sans-serif;font-weight:600;font-size:.98rem}
+  .prize.major{grid-column:1 / -1;background:linear-gradient(100deg,#3a2a06,#241a04);border-color:#5c4611}
+  .prize.major .hits{color:var(--gold-hi)}
+  .prize.major .amt{color:var(--gold-hi);font-size:1.32rem}
+  .prize.zero{border-color:#3a2a5c;background:#1a1636}
+  .prize.zero .amt{color:#c8a6ff}
+  .note{font-size:.8rem;color:var(--muted);margin-top:12px}
+
+  textarea{width:100%;min-height:150px;resize:vertical;background:#0a1024;
+    border:1px solid var(--line);border-radius:12px;color:var(--text);
+    font-family:'Oswald',monospace;font-weight:500;font-size:1rem;letter-spacing:.02em;
+    padding:14px;line-height:1.7}
+  textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,182,66,.15)}
+  textarea::placeholder{color:#4d597a}
+  .input-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px}
+  .status{font-size:.85rem;color:var(--muted)}
+  .status b{color:var(--gold)}
+  .status.warn,.status.warn b{color:var(--red-hi)}
+  .linkbtn{background:none;border:none;color:var(--muted);font-size:.85rem;
+    cursor:pointer;text-decoration:underline;font-family:inherit;padding:0}
+  .linkbtn:hover{color:var(--red-hi)}
+
+  .generate{width:100%;margin-top:14px;background:linear-gradient(100deg,var(--red),#b5251d);
+    border:none;color:#fff;font-family:'Anton',sans-serif;font-size:1.15rem;letter-spacing:.05em;
+    text-transform:uppercase;padding:16px;border-radius:13px;cursor:pointer;
+    box-shadow:0 10px 30px -12px rgba(230,57,47,.7);transition:.15s}
+  .generate:hover{transform:translateY(-1px)}
+  .generate:disabled{background:#2a3350;color:#5f6b8a;box-shadow:none;cursor:not-allowed;transform:none}
+  .generate.gold{background:linear-gradient(100deg,var(--gold),#d99a1e);color:#2a1a00;
+    box-shadow:0 10px 30px -12px rgba(245,182,66,.6);margin-top:0}
+  .generate.secondary{background:var(--surface2);border:1px solid var(--line);box-shadow:none;font-size:1rem}
+  .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.82rem;margin:18px 0 12px}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .msg{display:none;margin-top:12px;font-size:.88rem;background:#0a1024;border:1px solid var(--line);border-radius:11px;padding:11px 14px}
+  .msg.show{display:block}
+  .msg .ok{color:var(--green);font-weight:600}
+  .msg .info{color:var(--muted);margin-top:4px}
+  .msg .err{color:var(--red-hi);font-weight:600;margin-top:4px}
+  .msg ul{margin:6px 0 0;padding-left:18px;color:#ffb3ad}
+
+  .histlist{max-height:320px;overflow:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:#0a1024}
+  .hrow{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:.82rem}
+  .hrow:last-child{border-bottom:none}
+  .hrow .hd{font-family:'Oswald',sans-serif;font-weight:600;min-width:112px;color:var(--gold);flex:none}
+  .hrow .hn{flex:1;color:#aeb6cf;font-family:'Oswald',sans-serif;letter-spacing:.03em;word-spacing:3px}
+  .hrow .x{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;
+    width:28px;height:28px;cursor:pointer;flex:none}
+  .hrow .x:hover{border-color:var(--red-hi);color:var(--red-hi)}
+
+  .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+  .stat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:13px}
+  .stat .lbl{font-size:.74rem;color:var(--muted);font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.05em}
+  .stat .val{font-family:'Anton',sans-serif;font-size:1.6rem;margin-top:3px;line-height:1}
+  .mini-title{font-family:'Oswald',sans-serif;font-weight:600;font-size:.95rem;margin:16px 0 8px}
+  .mini-balls{display:flex;flex-wrap:wrap;gap:6px}
+  .mb{width:33px;height:33px;border-radius:50%;display:grid;place-items:center;
+    font-family:'Oswald',sans-serif;font-weight:600;font-size:.9rem;flex:none;
+    background:#202a3a;border:1px solid #35445d;color:#c3ccea}
+  .mb.hot{border-color:#c99524;color:#3a2600;background:radial-gradient(circle at 32% 28%,var(--gold-hi),var(--gold))}
+  .mb.cold{border-color:#3a5c8f;color:#bcd6ff;background:#132440}
+
+  #results{margin-top:22px}
+  .results-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:10px}
+  .results-head h2{font-size:1.35rem}
+  .determin{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .determin .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+  .play{display:flex;align-items:center;gap:12px;background:var(--surface);
+    border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:10px}
+  .play-no{font-family:'Anton',sans-serif;color:var(--muted);font-size:1.05rem;width:30px;flex:none;text-align:center}
+  .play-body{flex:1;min-width:0}
+  .play-tag{font-family:'Oswald',sans-serif;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);margin-bottom:6px}
+  .balls{display:flex;flex-wrap:wrap;gap:7px}
+  .ball{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    font-family:'Oswald',sans-serif;font-weight:600;font-size:1.02rem;
+    background:radial-gradient(circle at 32% 28%,#334069,#1b2340);
+    border:1px solid #3a4a78;color:#c3ccea;flex:none}
+  .ball.hot{color:#3a2600;border-color:#c99524;
+    background:radial-gradient(circle at 32% 28%,var(--gold-hi),var(--gold));
+    box-shadow:0 4px 14px -4px rgba(245,182,66,.55)}
+  .copy{background:none;border:1px solid var(--line);color:var(--muted);
+    width:38px;height:38px;border-radius:10px;flex:none;cursor:pointer;transition:.15s;display:grid;place-items:center}
+  .copy:hover,.copy.done{border-color:var(--gold);color:var(--gold)}
+  .copyall{margin-top:6px;width:100%;background:var(--surface2);border:1px solid var(--line);
+    color:var(--text);font-family:'Oswald',sans-serif;font-weight:600;font-size:.95rem;
+    padding:12px;border-radius:11px;cursor:pointer;transition:.15s}
+  .copyall:hover{border-color:var(--gold)}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+  .anim .ball{animation:pop .32s cubic-bezier(.34,1.56,.64,1) both}
+
+  .draw-input{min-height:90px}
+  .totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+  .tot{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .tot .lbl{font-size:.76rem;color:var(--muted);font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.05em}
+  .tot .val{font-family:'Anton',sans-serif;font-size:1.7rem;margin-top:4px;line-height:1}
+  .tot.win{grid-column:1 / -1;background:linear-gradient(100deg,#123a1e,#0c2414);border-color:#1f6b39}
+  .tot.win .val{color:#5ce08a}
+  .tot.win.zero{background:var(--surface2);border-color:var(--line)}
+  .tot.win.zero .val{color:var(--muted)}
+  .check{display:flex;align-items:center;gap:11px;background:var(--surface);
+    border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin-bottom:9px}
+  .check.prized{border-color:#2f7a48;background:linear-gradient(100deg,#0f2b1a,var(--surface))}
+  .check .cno{font-family:'Anton',sans-serif;color:var(--muted);font-size:1rem;width:30px;flex:none;text-align:center}
+  .check .cballs{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+  .cb{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+    font-family:'Oswald',sans-serif;font-weight:600;font-size:.9rem;
+    background:#0f1730;border:1px solid #263155;color:#5f6b8a;flex:none}
+  .cb.hit{background:radial-gradient(circle at 32% 28%,#63e58f,#22a352);
+    border-color:#2f8f52;color:#062712;box-shadow:0 3px 10px -3px rgba(70,220,130,.5)}
+  .check .cmeta{text-align:right;flex:none;min-width:96px}
+  .check .chits{font-family:'Oswald',sans-serif;font-weight:700;font-size:.92rem}
+  .check .cprize{font-family:'Oswald',sans-serif;font-weight:600;font-size:1rem;color:var(--muted)}
+  .check.prized .cprize{color:#5ce08a}
+
+  .legend{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);margin:2px 0 14px}
+  .legend .bar{height:9px;width:120px;border-radius:5px;background:linear-gradient(90deg,var(--cold),#5a4a2a,var(--gold),var(--gold-hi))}
+  .heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:7px}
+  .hcell{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;position:relative;
+    font-family:'Oswald',sans-serif;font-weight:600;font-size:.9rem;border:1px solid var(--line)}
+  .hcell .f{position:absolute;bottom:2px;right:4px;font-size:.58rem;font-weight:700;opacity:.75}
+
+  footer{margin-top:34px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+  footer strong{color:var(--text)}
+  .disc{background:#1a1226;border:1px solid #3a2a4c;border-radius:12px;padding:14px 16px;margin-bottom:16px;color:#d9c9ea}
+  .hidden{display:none !important}
+  @media (max-width:520px){
+    .prizes{grid-template-columns:1fr}
+    .ball{width:34px;height:34px;font-size:.95rem}
+    .wrap{padding:18px 14px 50px}
+    .cb{width:29px;height:29px;font-size:.82rem}
+    .check .cmeta{min-width:78px}
+    .hrow{flex-wrap:wrap}
+    #portfolioStats{grid-template-columns:1fr !important}
+  }
+  @media (prefers-reduced-motion:reduce){.anim .ball{animation:none}.generate:hover{transform:none}}
+</style>
 </head>
 <body>
+<div class="wrap">
 
-<!-- ==================== LOGIN OVERLAY (FUNCIONAL) ==================== -->
-<div id="login-overlay">
-    <div class="login-container">
-        <div class="logo-login">🛡️🔐</div>
-        <h2>Acceso DK Protech</h2>
-        <input type="email" id="login-email" placeholder="Correo electrónico" autocomplete="email">
-        <input type="password" id="login-password" placeholder="Contraseña" autocomplete="current-password">
-        <button id="btn-login">Ingresar</button>
-        <div class="register-link">
-            ¿No tienes cuenta? <a id="show-register">Regístrate aquí</a>
-        </div>
-        <div id="login-error" class="error-msg" style="display: none;"></div>
+  <header class="hero">
+    <span class="eyebrow">Analizador de jugadas · Leidsa</span>
+    <h1>SÚPER <span class="kino">KINO TV</span></h1>
+    <div class="rule"></div>
+    <p class="lede">Trae los resultados de RDLotto con un clic (o pégalos). La app guarda tu historial, descarta duplicados y errores, y arma 10 jugadas que cubren todo el tablero. Mismo historial → mismas jugadas.</p>
+    <div class="schedule">
+      <span class="chip">Sorteos <b>Lun–Sáb 8:55 PM</b></span>
+      <span class="chip"><b>Dom 3:55 PM</b></span>
+      <span class="chip" id="rangeChip"></span>
+      <span class="chip"><b>RD$25</b> por jugada</span>
     </div>
-</div>
+  </header>
 
-<!-- Modal de registro oculto (se muestra desde JS) -->
-<div id="register-modal" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.9); z-index: 10000; align-items: center; justify-content: center;">
-    <div class="login-container" style="max-width: 400px;">
-        <div class="logo-login">🛡️🔐</div>
-        <h2>Crear cuenta</h2>
-        <input type="text" id="reg-nombre" placeholder="Nombre completo">
-        <input type="email" id="reg-email" placeholder="Correo electrónico">
-        <input type="password" id="reg-password" placeholder="Contraseña (mínimo 4 caracteres)">
-        <button id="btn-register">Registrarme</button>
-        <div class="register-link">
-            <a id="back-to-login">← Volver al inicio de sesión</a>
-        </div>
-        <div id="reg-error" class="error-msg" style="display: none;"></div>
+  <!-- PREMIOS -->
+  <section class="card">
+    <div class="card-head"><span class="num-tag">$</span><h2>Premios por aciertos</h2></div>
+    <p class="card-sub">Tus 10 números contra los 20 sorteados. Los montos son fijos, no se reparten.</p>
+    <div class="prizes" id="prizes"></div>
+    <p class="note">Costo aprox. RD$25 por jugada. Las fuentes no coinciden en algunos montos (por ejemplo, 5 aciertos aparece como RD$60 o RD$80, y 6 aciertos como RD$100 o RD$300). Confirma los montos vigentes con Leidsa antes de reclamar.</p>
+  </section>
+
+  <!-- PASO 1: AGREGAR -->
+  <section class="card">
+    <div class="card-head"><span class="num-tag">1</span><h2>Agrega resultados</h2></div>
+    <p class="card-sub">Trae automáticamente los sorteos de los últimos 30 días que te falten. Solo se guardan resultados verificados.</p>
+    <button class="generate gold" id="fetchBtn">⟳ Traer resultados de RDLotto</button>
+    <div class="input-row"><span class="status" id="fetchStatus"></span></div>
+
+    <div class="or">o pégalos a mano</div>
+    <p class="card-sub" style="margin-top:0">Abre el <a href="https://rdlotto.com/leidsa/super-kino-tv/history" target="_blank" rel="noopener">historial en RDLotto ↗</a>, copia la tabla y pégala aquí. También acepta el formato de Leidsa (fecha y un número por línea).</p>
+    <textarea id="paste" placeholder="domingo, 6 de diciembre de 2026   3:55 PM   0406101924252937394445495256616774768384
+sábado, 5 de diciembre de 2026   8:55 PM   1720212628353738454952555662647072737578
+
+o:
+domingo 06 diciembre 2026
+04
+06
+10
+..."></textarea>
+    <button class="generate secondary" id="addBtn" disabled>Agregar lo pegado al historial</button>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <!-- HISTORIAL GUARDADO -->
+  <section class="card">
+    <div class="card-head"><span class="num-tag">2</span><h2>Tu historial guardado</h2></div>
+    <div class="input-row" style="margin-top:4px">
+      <span class="status" id="histInfo">Todavía no hay sorteos guardados.</span>
+      <button class="linkbtn hidden" id="clearAll">Borrar todo el historial</button>
     </div>
-</div>
+    <div class="status warn hidden" id="histGap" style="margin-top:6px"></div>
+    <div class="histlist hidden" id="histList"></div>
+  </section>
 
-<!-- Botón para cerrar sesión (solo visible cuando se inicia sesión) -->
-<button id="logout-btn" class="btn-salir" style="display: none;">🔓 Cerrar sesión</button>
+  <!-- REVISIÓN AUTOMÁTICA -->
+  <section id="autoSection" class="card hidden">
+    <div class="card-head"><span class="num-tag">&#10003;</span><h2>Tus jugadas anteriores vs. el sorteo nuevo</h2></div>
+    <p class="card-sub" id="autoSub"></p>
+    <div class="totals" id="autoTotals"></div>
+    <div id="autoChecks"></div>
+  </section>
 
-<!-- Header -->
-<header>
-    <h1>🛡️ DK Protech 📸</h1>
-    <p><strong>🔧 VENTAS DE EQUIPOS · INSTALACIÓN DE CÁMARAS · SEGURIDAD INFORMÁTICA · CIBERSEGURIDAD</strong></p>
-    <p>⭐ más de 15 años protegiendo tu mundo digital y físico · +4000 clientes · 24/7 ⭐</p>
-</header>
+  <!-- RESUMEN -->
+  <section id="summarySection" class="card hidden">
+    <div class="card-head"><span class="num-tag">#</span><h2>Resumen del historial</h2></div>
+    <div id="summary"></div>
+  </section>
 
-<!-- Menú de navegación-->
-<nav>
-    <a href="#" class="nav-link" data-page="inicio">🏠 INICIO</a>
-    <a href="#" class="nav-link" data-page="inventario">📦 INVENTARIO</a>
-    <a href="#" class="nav-link" data-page="carrito" id="nav-carrito">🛒 CARRITO (<span id="cart-count-nav">0</span>)</a>
-    <a href="#" class="nav-link" data-page="pago">💳 PASARELA DE PAGO</a>
-    <a href="#" class="nav-link" data-page="servicios">🔧 SERVICIOS</a>
-    <a href="#" class="nav-link" data-page="solicitud">📝 SOLICITUD</a>
-    <a href="#" class="nav-link" data-page="info">📋 INFO</a>
-    <a href="#" class="nav-link" data-page="contacto">📞 CONTACTO</a>
-    <a href="#" class="nav-link" data-page="formulario-bootstrap">🧾📊 COTIZACIONES</a>
-</nav>
-
-<main id="inicio">
-
-<div data-section="inicio">
-    <!-- Presentación -->
-    <section>
-        <h2>🚀 DK Protech: líderes en seguridad y tecnología</h2>
-        <p>En DK Protech no solo vendemos equipos electrónicos: somos arquitectos de soluciones de seguridad integrales. Desde 2009, nuestra misión es proporcionar tranquilidad a hogares, pymes y grandes corporaciones mediante tecnología de vanguardia. Contamos con un equipo multidisciplinar de ingenieros electrónicos, técnicos en redes y especialistas en ciberseguridad certificados por <strong>Cisco (CCNA/CCNP), Hikvision (nivel experto), Fortinet (NSE 4-7) y Axis Communications</strong>. Hemos completado más de 5.000 proyectos de videovigilancia, 1.200 auditorías de seguridad informática y protegemos más de 15.000 dispositivos en red a diario.</p>
-        <p>🏆 <strong>Reconocimientos:</strong> Premio a la Innovación en Seguridad 2023 (CES) y certificación ISO 27001 en gestión de seguridad de la información. Somos partner oficial de las principales marcas: Hikvision, Dahua, QNAP, Synology, MikroTik, Ubiquiti, Fortinet, Palo Alto, y distribuidores autorizados de material de electrónica de consumo (Sony, Samsung, Lenovo, Apple para empresas).</p>
-        <p>🌍 Con sedes en Republica Dominicana, Madrid, Barcelona, Lisboa, Ciudad de México y Bogotá, ofrecemos cobertura internacional con soporte remoto. Nuestro centro de operaciones (SOC) trabaja ininterrumpidamente para detectar y neutralizar amenazas antes de que afecten a tu negocio. Además, disponemos de un laboratorio propio de I+D donde probamos nuevos sistemas de detección perimetral, análisis forense y hardening de sistemas.</p>
-    </section>
-</div>
-
-<div data-section="servicios">
-    <!-- Servicios detallados -->
-    <section id="servicios">
-        <h2>⚙️ Nuestros servicios profesionales (instalación y consultoría)</h2>
-        <div class="servicios-grid">
-            <div class="servicio-card"><span>📹</span> <h3>Videovigilancia profesional</h3><p>Instalación de cámaras IP análogas y IP, sistemas PTZ con auto tracking, cámaras térmicas para perímetros, visión nocturna color hasta 500m. Diseñamos el sistema a la medida de tu espacio, con grabación 24/7 en NVR con IA.</p></div>
-            <div class="servicio-card"><span>🔒</span> <h3>Ciberseguridad y hardening</h3><p>Auditorías de seguridad, análisis de vulnerabilidades, pruebas de penetración (pentesting) y hardening de servidores (Windows, Linux). Implementamos firewall de última generación, segmentación de redes, VPN site-to-site y zero trust.</p></div>
-            <div class="servicio-card"><span>🏠</span> <h3>Domótica e IoT</h3><p>Automatización de hogares y edificios: control de iluminación, persianas, climatización, cerraduras biométricas, sensores de humo/gas/inundación. Integración con asistentes (Alexa, Google Home, Apple HomeKit).</p></div>
-            <div class="servicio-card"><span>📡</span> <h3>Redes y conectividad</h3><p>Diseño e instalación de redes cableadas e inalámbricas de alta velocidad. Cableado estructurado Cat6/Cat7, fibra óptica, switches PoE, access points wifi6/malla. Optimizamos la cobertura en oficinas, naves y hoteles.</p></div>
-        </div>
-        <p>🛡️ <strong>Además:</strong> Recuperación de datos en discos duros y SSD, forensia digital, análisis de malware, y consultoría en cumplimiento de normativas (GDPR, LOPD, ISO 27001). Soluciones a medida para despachos de abogados, clínicas, entidades financieras y administración pública.</p>
-    </section>
-</div>
-
-<div data-section="inventario">
-    <!-- Inventario -->
-    <section id="inventario">
-        <h2>📋 Inventario ampliado – productos destacados</h2>
-        <p>Más de 2.000 referencias en stock. Precios en USD referenciales (IVA no incluido). Envíos 24-48h.</p>
-
-        <table id="tabla-inventario">
-            <thead><tr><th>Producto</th><th>Descripción detallada</th><th>Precio</th><th>Acción</th></tr></thead>
-            <tbody>
-                <tr><td data-label="Producto">📹 Cámara PTZ 4K</td><td data-label="Descripción">Zoom óptico 30x, visión nocturna color hasta 100m, detección por IA, audio bidireccional, IP66, PoE+</td><td data-label="Precio">399</td><td data-label="Acción"><button class="btn-agregar" data-nombre="📹 Cámara PTZ 4K" data-precio="399">➕ agregar</button></td></tr>
-                <tr><td data-label="Producto">🖥️ NVR 16 canales</td><td data-label="Descripción">Grabación H.265+, 2 bahías hot swap hasta 20TB, salida HDMI 4K, análisis inteligente de video</td><td data-label="Precio">589</td><td data-label="Acción"><button class="btn-agregar" data-nombre="🖥️ NVR 16 canales" data-precio="589">➕ agregar</button></td></tr>
-                <tr><td data-label="Producto">💻 Firewall FortiGate 60F</td><td data-label="Descripción">Firewall empresarial con SD-WAN, VPN, inspección SSL, protección antimalware y filtrado web</td><td data-label="Precio">1299</td><td data-label="Acción"><button class="btn-agregar" data-nombre="💻 Firewall FortiGate 60F" data-precio="1299">➕ agregar</button></td></tr>
-                <tr><td data-label="Producto">📡 Access point UniFi U6 Pro</td><td data-label="Descripción">Wifi6 (AX), 4x4 MIMO, velocidad hasta 5.4 Gbps, gestión centralizada, PoE+</td><td data-label="Precio">179</td><td data-label="Acción"><button class="btn-agregar" data-nombre="📡 Access point UniFi U6 Pro" data-precio="179">➕ agregar</button></td></tr>
-                <tr><td data-label="Producto">🔊 Detector de humo IoT</td><td data-label="Descripción">Sensor fotoeléctrico/térmico, notificaciones push, batería 5 años, zigbee</td><td data-label="Precio">49</td><td data-label="Acción"><button class="btn-agregar" data-nombre="🔊 Detector de humo IoT" data-precio="49">➕ agregar</button></td></tr>
-                <tr><td data-label="Producto">📱 Móvil rugged CAT S62 Pro</td><td data-label="Descripción">IP68, cámara térmica FLIR integrada, 5G, batería 4000mAh</td><td data-label="Precio">699</td><td data-label="Acción"><button class="btn-agregar" data-nombre="📱 Móvil rugged CAT S62 Pro" data-precio="699">➕ agregar</button></td></tr>
-                <tr><td data-label="Producto">💾 Synology DS923+</td><td data-label="Descripción">NAS 4 bahías, quad-core, 4GB RAM, compatible con vigilancia (hasta 40 cámaras)</td><td data-label="Precio">899</td><td data-label="Acción"><button class="btn-agregar" data-nombre="💾 Synology DS923+" data-precio="899">➕ agregar</button></td></tr>
-                <tr><td data-label="Producto">🔒 Cerradura biométrica Yale</td><td data-label="Descripción">Acceso por huella, código o llave, wifi, Apple HomeKit y Alexa</td><td data-label="Precio">329</td><td data-label="Acción"><button class="btn-agregar" data-nombre="🔒 Cerradura biométrica Yale" data-precio="329">➕ agregar</button></td></tr>
-            </tbody>
-        </table>
-        <p>📢 <strong>Novedad:</strong> Kits de cámaras solares 4G para ubicaciones sin electricidad. También packs de 4 cámaras + NVR + disco duro con descuento del 15%. Consulta por financiación hasta 12 meses sin intereses.</p>
-        <hr>
-    </section>
-</div>
-
-<div data-section="carrito">
-    <!-- Carrito de compra-->
-    <section id="carrito">
-        <h2>🛒 Tu carrito (<span id="cart-count-section">0</span>)</h2>
-        <div id="carrito-lista">
-            <p class="carrito-vacio">El carrito está vacío. Agrega productos desde el inventario.</p>
-        </div>
-        <div class="total-carrito" id="carrito-total">💰 Total: $0</div>
-        <button id="vaciar-carrito">🧹 Vaciar carrito</button>
-    </section>
-</div>
-
-<div data-section="pago">
-    <!-- Pasarela de pago-->
-    <section id="pago">
-        <h2>💳 Pasarela de pago seguro (tarjeta de crédito/débito)</h2>
-        <p>Simulación real: ingresa los datos y haz clic en pagar. (No se almacena información)</p>
-
-        <div class="pago-grid">
-            <p>💳 <strong>Tarjeta de crédito/débito</strong> (Visa, MasterCard, American Express, Discover)</p>
-            <input type="text" id="nombre-tarjeta" placeholder="Nombre del titular (como en la tarjeta)" value="MARIYELIN/DERICK">
-            <input type="text" id="numero-tarjeta" placeholder="Número de tarjeta (16 dígitos)" value="5479580778440844">
-            <div class="row-flex">
-                <input type="text" id="fecha-tarjeta" placeholder="MM/AA" value="12/30">
-                <input type="text" id="cvv-tarjeta" placeholder="CVV (3 dígitos)" value="566">
-            </div>
-            <button class="btn-pagar" id="pagar-button">💵 PAGAR AHORA</button>
-            <p><em id="pagar-mensaje">El pago se procesa si el carrito no está vacío.</em></p>
-        </div>
-        <p>Aceptamos transferencia bancaria. Todos los pagos están protegidos con encriptación TLS 1.3 y cumplen PCI-DSS nivel 1.</p>
-        <hr>
-    </section>
-</div>
-
-<div data-section="solicitud">
-    <!-- Aqui SOLICITUD DE EQUIPO / COTIZACIÓN) -->
-    <script src="formulario.js"></script>
-</div>
-
-<div data-section="info">
-    <!-- Historia DK Protech -->
-    <section id="info">
-        <h2>ℹ️ Conoce más sobre DK Protech</h2>
-        <div><p>📌 <strong>Nuestra historia:</strong> Fundada en 2009 por ingenieros de telecomunicaciones, empezamos instalando antenas y sistemas de seguridad para comunidades de vecinos. Rápidamente nos especializamos en videovigilancia y, ante el auge de las amenazas digitales, ampliamos a ciberseguridad. Hoy somos un referente nacional con más de 40 empleados directos y 60 colaboradores externos. Nuestro índice de satisfacción supera el 95% según encuestas independientes.</p>
-        <p>🌱 <strong>Responsabilidad corporativa:</strong> Colaboramos con programas de reciclaje electrónico (RAEE) y donamos equipos reacondicionados a escuelas y ONGs. Además impartimos talleres gratuitos de ciberseguridad para niños y mayores en centros cívicos. Creemos en una tecnología ética y accesible.</p>
-        <p>🧪 <strong>I+D propio:</strong> Nuestro laboratorio prueba continuamente nuevos dispositivos, desarrolla firmware y mejoras de seguridad. Hemos creado un sistema propio de detección de intrusiones perimetrales (DK-IDPS) que utilizamos en clientes críticos. También colaboramos con universidades en proyectos de inteligencia artificial aplicada a videovigilancia.</p></div>
-        <h3>Testimonios reales de clientes</h3>
-        <p>⭐ ⭐ ⭐ ⭐ ⭐ "DK Protech instaló 16 cámaras en nuestra fábrica y el servicio fue impecable. Además nos ayudaron a asegurar toda la red contra ataques. Muy profesionales." — <em>Logística del Sur S.A.</em></p>
-        <p>⭐ ⭐ ⭐ ⭐ ⭐ "Contratamos el servicio de hardening para nuestros servidores y la tranquilidad es total. Desde entonces cero incidentes. El soporte 24/7 responde al instante." — <em>Clínica Santa María</em></p>
-        <p>⭐ ⭐ ⭐ ⭐ ⭐ "Recomiendo la cerradura biométrica que me instalaron y la app de control. Quedé encantado, ahora controlo quién entra a mi casa desde el móvil." — <em>Carlos G., cliente residencial</em></p>
-    </section>
-</div>
-
-<div data-section="formulario-bootstrap">
-    <!-- formulario Bootstrap (original intacto) -->
-    <section id="formulario-bootstrap" class="my-5">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-lg-8">
-                    <div class="card shadow-lg border-0 rounded-4">
-                        <div class="card-header bg-gradient text-white text-center py-4" style="background: linear-gradient(135deg, #1a3a5c, #2c3e50);">
-                            <h2 class="mb-0"><i class="bi bi-envelope-paper"></i> Solicitud de cotización</h2>
-                            <p class="mb-0 mt-2 opacity-75">Completa el formulario y te contactaremos en menos de 24h</p>
-                        </div>
-                        <div class="card-body p-4 p-lg-5">
-                            <form id="formCotizacion">
-                                <div class="row g-4">
-                                    <div class="col-md-6">
-                                        <label for="nombre" class="form-label fw-semibold"><i class="bi bi-person-circle"></i> Nombre completo *</label>
-                                        <input type="text" class="form-control form-control-lg rounded-pill" id="nombre" name="nombre" placeholder="Ej: Juan Pérez" required>
-                                        <div class="invalid-feedback">Por favor ingresa tu nombre</div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="email" class="form-label fw-semibold"><i class="bi bi-envelope"></i> Correo electrónico *</label>
-                                        <input type="email" class="form-control form-control-lg rounded-pill" id="email" name="email" placeholder="ejemplo@dominio.com" required>
-                                        <div class="invalid-feedback">Ingresa un email válido</div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="telefono" class="form-label fw-semibold"><i class="bi bi-telephone"></i> Teléfono / WhatsApp *</label>
-                                        <input type="tel" class="form-control form-control-lg rounded-pill" id="telefono" name="telefono" placeholder="+1 809 000 0000" required>
-                                        <div class="invalid-feedback">Ingresa tu número de contacto</div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="servicio" class="form-label fw-semibold"><i class="bi bi-gear"></i> Tipo de servicio *</label>
-                                        <select class="form-select form-select-lg rounded-pill" id="servicio" name="servicio" required>
-                                            <option value="" disabled selected>Selecciona una opción</option>
-                                            <option value="videovigilancia">📹 Videovigilancia / Cámaras</option>
-                                            <option value="ciberseguridad">🔒 Ciberseguridad / Firewall</option>
-                                            <option value="domotica">🏠 Domótica / IoT</option>
-                                            <option value="redes">📡 Redes / Conectividad</option>
-                                            <option value="mantenimiento">🛠️ Mantenimiento / Soporte</option>
-                                            <option value="consultoria">📊 Consultoría / Auditoría</option>
-                                            <option value="otro">📌 Otro</option>
-                                        </select>
-                                        <div class="invalid-feedback">Selecciona un tipo de servicio</div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="presupuesto" class="form-label fw-semibold"><i class="bi bi-cash-stack"></i> Presupuesto aproximado</label>
-                                        <select class="form-select rounded-pill" id="presupuesto" name="presupuesto">
-                                            <option value="">No especificado</option>
-                                            <option value="menos-1000">Menos de $1,000 USD</option>
-                                            <option value="1000-5000">$1,000 - $5,000 USD</option>
-                                            <option value="5000-10000">$5,000 - $10,000 USD</option>
-                                            <option value="10000-50000">$10,000 - $50,000 USD</option>
-                                            <option value="mas-50000">Más de $50,000 USD</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="urgencia" class="form-label fw-semibold"><i class="bi bi-exclamation-triangle"></i> Nivel de urgencia</label>
-                                        <div class="d-flex gap-3 mt-2">
-                                            <div class="form-check"><input class="form-check-input" type="radio" name="urgencia" id="urgencia_baja" value="baja"><label class="form-check-label" for="urgencia_baja">🟢 Baja</label></div>
-                                            <div class="form-check"><input class="form-check-input" type="radio" name="urgencia" id="urgencia_media" value="media" checked><label class="form-check-label" for="urgencia_media">🟡 Media</label></div>
-                                            <div class="form-check"><input class="form-check-input" type="radio" name="urgencia" id="urgencia_alta" value="alta"><label class="form-check-label" for="urgencia_alta">🔴 Alta</label></div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12">
-                                        <label for="mensaje" class="form-label fw-semibold"><i class="bi bi-chat-dots"></i> Mensaje o requisitos especiales</label>
-                                        <textarea class="form-control rounded-3" id="mensaje" name="mensaje" rows="4" placeholder="Describe brevemente lo que necesitas..."></textarea>
-                                    </div>
-                                    <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="terminos" required><label class="form-check-label" for="terminos">Acepto los <a href="#" data-bs-toggle="modal" data-bs-target="#terminosModal">términos y condiciones</a> *</label><div class="invalid-feedback">Debes aceptar los términos</div></div></div>
-                                    <div class="col-12 text-center mt-4"><button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 me-3"><i class="bi bi-send"></i> Enviar solicitud</button><button type="reset" class="btn btn-outline-secondary btn-lg rounded-pill px-4"><i class="bi bi-arrow-repeat"></i> Limpiar</button></div>
-                                </div>
-                            </form>
-                            <div id="mensajeExito" class="alert alert-success mt-4 rounded-3 d-none" role="alert"><i class="bi bi-check-circle-fill"></i> <strong>¡Gracias por contactarnos!</strong> En breve un asesor se comunicará contigo.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-</div>
-</main>
-
-<div data-section="contacto">
-<aside id="contacto">
-    <h2 style="text-align: center;">📌 Contacto directo, horarios y avisos</h2>
-    <div style="display: flex; flex-wrap: wrap; gap: 2rem;">
-        <div><p>📞 <strong>Atención comercial:</strong> +1809 388 9000 (24h)</p>
-        <p>📧 <strong>Soporte técnico:</strong> help@dkprotech.tech</p>
-        <p>📍 <strong>Oficinas centrales:</strong> CALLE 7, SABANA LARGA, REPUBLICA DOMINICANA</p>
-        <p>🕒 <strong>Horario ininterrumpido:</strong> L-D 8:00AM -5:00PM (Dias festivos) · Emergencias 24/7</p></div>
-        <div><p>🔔 <strong>Aviso de stock:</strong> Esta semana recibimos nuevos modelos de cámaras térmicas y switches PoE++ de 10Gb. También lanzamos nuestro curso online "Introducción a la ciberseguridad para pymes" (gratuito para clientes).</p>
-        <p>📢 <strong>Próximos eventos:</strong> 10 de mayo: Jornada de puertas abiertas en nuestro showroom de Santo Domingo (demostración de sistemas de control de acceso facial). Inscríbete en eventos@dkprotech.tech.</p></div>
+  <!-- RESULTADOS -->
+  <section id="results" class="hidden">
+    <div class="results-head">
+      <h2>Tus 10 jugadas</h2>
+      <span class="determin"><span class="dot"></span><span id="basedOn"></span></span>
     </div>
-    <p>🔒 🖧 📡 🧾 🔐 🛡️ 📸</p>
-    <p>Síguenos en redes: <strong>@DKProtech</strong> (Instagram, LinkedIn, X, Facebook) · Subscríbete a nuestra newsletter y obtén un 10% de descuento en tu primera compra.</p>
-</aside>
+    <p class="note" style="margin:0 0 14px" id="playsNote"></p>
+    <div id="portfolioStats" class="sum-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:16px"></div>
+    <div id="plays"></div>
+    <button class="copyall" id="copyAll">Copiar todas las jugadas</button>
+  </section>
+
+  <!-- VERIFICADOR MANUAL -->
+  <section id="verifySection" class="card hidden">
+    <div class="card-head"><span class="num-tag">&#10003;</span><h2>Verifica tus jugadas actuales</h2></div>
+    <p class="card-sub">Pega un resultado para revisarlo sin guardarlo. (Cuando agregas un sorteo nuevo al historial, la revisión se hace sola.)</p>
+    <textarea id="draw" class="draw-input" placeholder="Pega aquí los 20 números (con o sin fecha)"></textarea>
+    <div class="input-row"><span class="status" id="drawStatus">Esperando el resultado del sorteo.</span></div>
+    <button class="generate" id="verifyBtn" disabled>Verificar aciertos</button>
+    <div id="verifyResults" class="hidden">
+      <div class="totals" id="totals"></div>
+      <div id="checks"></div>
+    </div>
+  </section>
+
+  <!-- HEATMAP -->
+  <section id="heatSection" class="card hidden">
+    <div class="card-head"><span class="num-tag">%</span><h2>Frecuencia del historial</h2></div>
+    <p class="card-sub">Cuántas veces salió cada número en los sorteos guardados.</p>
+    <div class="legend"><span>Menos</span><span class="bar"></span><span>Más</span></div>
+    <div class="heat" id="heat"></div>
+  </section>
+
+  <footer>
+    <div class="disc">
+      <strong>Aviso importante.</strong> La lotería es azar puro: cada sorteo es independiente y ningún análisis del pasado puede predecir el siguiente. Esta herramienta ordena y reparte tus jugadas, pero no aumenta la probabilidad de ganar. Juega con responsabilidad y solo lo que puedas permitirte perder.
+    </div>
+    Resultados automáticos: <a href="https://rdlotto.com" target="_blank" rel="noopener"><strong>RDLotto</strong></a> (API pública). Los resultados oficiales, premios y horarios se confirman únicamente en <strong>Leidsa</strong> y en tu punto de venta autorizado. Esta página no está afiliada a Leidsa ni a RDLotto.
+  </footer>
 </div>
 
-<footer>
-    <p>© 2025 DK Protech - División de Electrónica y Seguridad.</p>
-    <p>🧑‍💻 Ingeniería de calidad para un mundo más seguro · Confianza, innovación, servicio.</p>
-</footer>
-
-<!-- SISTEMA DE LOGIN + CARRITO (FUNCIONAL) -->
 <script>
-    // ---------- SISTEMA DE AUTENTICACIÓN (localStorage) ----------
-    let loggedUser = localStorage.getItem('dkprotech_logged') || null;
-    const loginOverlay = document.getElementById('login-overlay');
-    const logoutBtn = document.getElementById('logout-btn');
-    const registerModal = document.getElementById('register-modal');
-    const mainContent = document.querySelector('main, header, nav, footer, aside'); // se oculta contenido mientras login no se haga
+(function(){
+  "use strict";
 
-    function hideAllContent(show = false) {
-        const elements = document.querySelectorAll('header, nav, main, aside, footer');
-        elements.forEach(el => { if(el) el.style.display = show ? '' : 'none'; });
+  /* ===== CONFIGURACIÓN DEL JUEGO ===== */
+  const MAX_NUM    = 84;   // tablero Súper Kino TV: 01–84
+  const PER_DRAW   = 20;   // números que salen en cada sorteo
+  const LINES      = 10;   // jugadas que genera la app
+  const PICK       = 10;   // números por jugada
+  const DECAY      = 0.95; // peso de cada sorteo hacia atrás (el más reciente pesa más)
+  const FETCH_DAYS = 30;   // días que el botón de RDLotto mantiene completos
+  const STORE      = 'kinotv_historial_v2';
+
+  const API     = 'https://rdlotto.com/api/v1';
+  const GAME_ID = 'super-kino-tv';
+
+  // Tabla de premios: edita aquí y se actualiza en toda la página
+  const PRIZES = {10:25000000, 9:150000, 8:10000, 7:1000, 6:300, 5:60, 0:80};
+  const PRIZE_ROWS = [
+    [10,'10 aciertos · Premio mayor','major'], [9,'9 aciertos'], [8,'8 aciertos'],
+    [7,'7 aciertos'], [6,'6 aciertos'], [5,'5 aciertos'], [0,'0 aciertos · no pegar nada','zero']
+  ];
+
+  const $ = s => document.querySelector(s);
+  const pad = n => String(n).padStart(2,'0');
+  const money = n => 'RD$' + n.toLocaleString('en-US');
+  const prizeFor = h => (PRIZES[h] !== undefined ? PRIZES[h] : 0);
+  const sleep = ms => new Promise(r=>setTimeout(r, ms));
+
+  let history = [];   // [{date:'AAAA-MM-DD', nums:[20 ordenados]}], más reciente primero
+  let lastPlays = [];
+
+  /* ===== FECHAS ===== */
+  const MESES = {enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,
+                 septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+  const DIAS = ['dom','lun','mar','mié','jue','vie','sáb'];
+  const MES_CORTO = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+  function isoDate(y,m,d){
+    const dt = new Date(Date.UTC(y, m-1, d));
+    if (dt.getUTCFullYear()!==y || dt.getUTCMonth()!==m-1 || dt.getUTCDate()!==d) return null;
+    return `${y}-${pad(m)}-${pad(d)}`;
+  }
+  // Devuelve undefined si la línea no tiene fecha; si la tiene: {date (o null si es inválida), rest}
+  function readDate(line){
+    const t = line.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const pats = [
+      [/(\d{1,2})\s+(?:de\s+)?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\s+(?:de\s+|del\s+)?(\d{4})/, m=>isoDate(+m[3], MESES[m[2]], +m[1])],
+      [/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/, m=>isoDate(+m[1], +m[2], +m[3])],
+      [/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})\b/, m=>isoDate(+m[3], +m[2], +m[1])]
+    ];
+    for (const [re, fn] of pats){
+      const m = t.match(re);
+      if (m) return {date: fn(m), rest: t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)};
     }
-
-    function checkLoginAndRender() {
-        if(loggedUser) {
-            if(loginOverlay) loginOverlay.style.display = 'none';
-            hideAllContent(true);
-            if(logoutBtn) logoutBtn.style.display = 'flex';
-        } else {
-            if(loginOverlay) loginOverlay.style.display = 'flex';
-            hideAllContent(false);
-            if(logoutBtn) logoutBtn.style.display = 'none';
-        }
+    return undefined;
+  }
+  function fmtDate(iso){
+    const [y,m,d] = iso.split('-').map(Number);
+    const dow = new Date(Date.UTC(y,m-1,d)).getUTCDay();
+    return `${DIAS[dow]} ${pad(d)} ${MES_CORTO[m-1]} ${y}`;
+  }
+  const dayNum = iso => Date.UTC(+iso.slice(0,4), +iso.slice(5,7)-1, +iso.slice(8,10)) / 86400000;
+  function addDays(iso, n){
+    const d = new Date((dayNum(iso) + n) * 86400000);
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;
+  }
+  function todayRD(){
+    try{
+      return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santo_Domingo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    }catch(e){
+      const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
     }
+  }
 
-    // LOGIN FUNCTION
-    function attemptLogin(email, password) {
-        const users = JSON.parse(localStorage.getItem('dk_users')) || [];
-        const found = users.find(u => u.email === email && u.password === password);
-        if(found) {
-            localStorage.setItem('dkprotech_logged', email);
-            loggedUser = email;
-            checkLoginAndRender();
-            return true;
-        } else {
-            const errorDiv = document.getElementById('login-error');
-            errorDiv.style.display = 'block';
-            errorDiv.innerText = '❌ Correo o contraseña incorrectos. Regístrate si no tienes cuenta.';
-            return false;
-        }
-    }
+  /* ===== ALMACENAMIENTO ===== */
+  function sortHistory(){ history.sort((a,b)=> a.date<b.date ? 1 : a.date>b.date ? -1 : 0); }
+  function save(){ try{ localStorage.setItem(STORE, JSON.stringify({v:2, history})); }catch(e){} }
+  function load(){
+    try{
+      const d = JSON.parse(localStorage.getItem(STORE) || 'null');
+      if (d && Array.isArray(d.history)){
+        history = d.history.filter(x => x && typeof x.date==='string' && Array.isArray(x.nums)
+          && validate({date:x.date, nums:x.nums}) === null);
+        sortHistory();
+      }
+    }catch(e){ history = []; }
+  }
 
-    // REGISTER
-    function registerUser(nombre, email, password) {
-        if(!email || !password || password.length < 4) {
-            document.getElementById('reg-error').style.display = 'block';
-            document.getElementById('reg-error').innerText = '⚠️ Completa todos los campos y contraseña mínima 4 caracteres.';
-            return false;
-        }
-        let users = JSON.parse(localStorage.getItem('dk_users')) || [];
-        if(users.find(u => u.email === email)) {
-            document.getElementById('reg-error').style.display = 'block';
-            document.getElementById('reg-error').innerText = '⚠️ Este correo ya está registrado. Inicia sesión.';
-            return false;
-        }
-        users.push({ nombre, email, password });
-        localStorage.setItem('dk_users', JSON.stringify(users));
-        alert('✅ Registro exitoso. Ahora inicia sesión.');
-        closeRegisterModal();
-        return true;
-    }
-
-    function closeRegisterModal() {
-        registerModal.style.display = 'none';
-    }
-
-    // Eventos UI login
-    document.getElementById('btn-login').addEventListener('click', () => {
-        const email = document.getElementById('login-email').value.trim();
-        const pwd = document.getElementById('login-password').value;
-        if(email && pwd) attemptLogin(email, pwd);
-        else { const err=document.getElementById('login-error'); err.style.display='block'; err.innerText='Ingresa correo y contraseña';}
+  /* ===== LECTURA DE TEXTO PEGADO (Leidsa o RDLotto) ===== */
+  // Separa cadenas pegadas como "0406101924..." en números de 2 dígitos
+  function extractNums(s){
+    const out = [];
+    (s.match(/\d+/g) || []).forEach(tok=>{
+      if (tok.length > 2 && tok.length % 2 === 0){ for (let i=0; i<tok.length; i+=2) out.push(+tok.slice(i, i+2)); }
+      else out.push(+tok);
     });
-    document.getElementById('show-register').addEventListener('click', (e) => {
-        e.preventDefault();
-        registerModal.style.display = 'flex';
+    return out;
+  }
+  function processLine(raw){
+    let s = raw.replace(/https?:\/\/\S+/gi, ' ').replace(/[\[\]()|]/g, ' ');
+    const d = readDate(s);
+    if (d) s = d.rest;
+    s = s.replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:[ap]\.?\s?m\.?)?/gi, ' ');   // quita la hora (3:55 PM)
+    if (!d && /[a-zñáéíóú]/i.test(s)) return {isDate:false, nums:[]};          // texto sin fecha: se ignora
+    return {isDate: !!d, date: d ? d.date : undefined, nums: extractNums(s)};
+  }
+  function parsePaste(text){
+    const blocks = []; let cur = null, sinFecha = 0;
+    text.split(/\r?\n/).forEach(raw=>{
+      if (!raw.trim()) return;
+      const p = processLine(raw);
+      if (p.isDate){ cur = {date:p.date, label:raw.trim().slice(0,60), nums:[]}; blocks.push(cur); }
+      if (!p.nums.length) return;
+      if (!cur){ sinFecha += p.nums.length; return; }
+      cur.nums.push(...p.nums);
     });
-    document.getElementById('back-to-login').addEventListener('click', (e) => {
-        e.preventDefault();
-        closeRegisterModal();
+    return {blocks: blocks.filter(b=>b.nums.length), sinFecha};
+  }
+
+  function validate(b){
+    if (b.date === null) return 'la fecha no es válida';
+    if (!b.nums.length) return 'no tiene números';
+    const fuera = b.nums.filter(n => !Number.isInteger(n) || n<1 || n>MAX_NUM);
+    if (fuera.length) return `tiene número(s) fuera del rango 01–${MAX_NUM}: ${fuera.map(pad).join(', ')}`;
+    const rep = b.nums.filter((n,i) => b.nums.indexOf(n) !== i);
+    if (rep.length) return `tiene número(s) repetido(s): ${[...new Set(rep)].map(pad).join(', ')}`;
+    if (b.nums.length !== PER_DRAW) return `tiene ${b.nums.length} números y deben ser ${PER_DRAW}`;
+    return null;
+  }
+
+  /* ===== GUARDAR SORTEOS (común a pegar y a RDLotto) ===== */
+  const msgEl = $('#msg');
+  function mergeDraws(clean, errs, info){
+    // jugadas vigentes ANTES de agregar, para revisarlas contra el sorteo nuevo
+    const prev = history.length ? {plays: generate(model(history)).lines, base: history[0].date} : null;
+
+    let nuevos = 0, cambiados = 0, iguales = 0;
+    const pos = new Map(history.map((d,i)=>[d.date,i]));
+    clean.forEach(d=>{
+      if (pos.has(d.date)){
+        const h = history[pos.get(d.date)];
+        if (h.nums.join(',') === d.nums.join(',')) iguales++;
+        else { h.nums = d.nums; cambiados++; }
+      } else { history.push(d); nuevos++; }
     });
-    document.getElementById('btn-register').addEventListener('click', () => {
-        const nombre = document.getElementById('reg-nombre').value.trim();
-        const email = document.getElementById('reg-email').value.trim();
-        const pwd = document.getElementById('reg-password').value;
-        registerUser(nombre || email.split('@')[0] || 'Usuario', email, pwd);
+    sortHistory(); save();
+
+    const parts = [];
+    if (nuevos) parts.push(`<b>${nuevos}</b> sorteo(s) nuevo(s) guardado(s)`);
+    if (cambiados) parts.push(`<b>${cambiados}</b> corregido(s)`);
+    if (iguales) parts.push(`${iguales} ya estaba(n) guardado(s)`);
+    let html = parts.length ? `<div class="ok">✓ ${parts.join(' · ')}.</div>`
+                            : (!errs.length ? `<div class="ok">✓ No había sorteos nuevos.</div>` : '');
+    (info || []).forEach(t=>{ html += `<div class="info">${t}</div>`; });
+    if (errs.length) html += `<div class="err">No se guardó lo siguiente:</div><ul>${errs.map(e=>`<li>${e}</li>`).join('')}</ul>`;
+    msgEl.innerHTML = html; msgEl.classList.add('show');
+
+    renderHistory();
+    if (nuevos || cambiados){
+      const next = prev ? clean.filter(d=>d.date>prev.base).sort((a,b)=>a.date<b.date?-1:1)[0] : null;
+      if (next) renderAutoCheck(prev.plays, prev.base, next);
+      else $('#autoSection').classList.add('hidden');
+      run();
+    }
+  }
+
+  /* ----- desde el texto pegado ----- */
+  const pasteEl = $('#paste'), addBtn = $('#addBtn');
+  function addFromPaste(){
+    if (!pasteEl.value.trim()) return;
+    const {blocks, sinFecha} = parsePaste(pasteEl.value);
+    const errs = [], valid = [];
+    if (sinFecha) errs.push(`Hay ${sinFecha} número(s) sin una fecha antes. Cada sorteo debe empezar con su fecha.`);
+    if (!blocks.length && !sinFecha) errs.push('No encontré ningún sorteo en el texto.');
+    blocks.forEach(b=>{
+      const e = validate(b);
+      if (e) errs.push(`${b.date ? fmtDate(b.date) : '“'+b.label+'”'}: ${e}.`);
+      else valid.push({date:b.date, nums:[...b.nums].sort((x,y)=>x-y)});
     });
-    if(logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-            localStorage.removeItem('dkprotech_logged');
-            loggedUser = null;
-            checkLoginAndRender();
-            location.reload(); // refresca para limpiar estados
-        });
-    }
-
-    // ========== CARRITO DE COMPRAS (restaurado y funcional intacto) ==========
-    let carrito = [];
-    const cartNavSpan = document.getElementById('cart-count-nav');
-    const cartSectionSpan = document.getElementById('cart-count-section');
-    const carritoListaDiv = document.getElementById('carrito-lista');
-    const totalSpan = document.getElementById('carrito-total');
-    const vaciarBtn = document.getElementById('vaciar-carrito');
-    const botonesAgregar = document.querySelectorAll('.btn-agregar');
-    const pagarBtn = document.getElementById('pagar-button');
-    const pagarMensaje = document.getElementById('pagar-mensaje');
-
-    function actualizarCarritoUI() {
-        const cantidad = carrito.reduce((acc, item) => acc + item.cantidad, 0);
-        if (cartNavSpan) cartNavSpan.textContent = cantidad;
-        if (cartSectionSpan) cartSectionSpan.textContent = cantidad;
-        if (carrito.length === 0) {
-            if (carritoListaDiv) carritoListaDiv.innerHTML = '<p class="carrito-vacio">El carrito está vacío. Agrega productos desde el inventario.</p>';
-            if (totalSpan) totalSpan.textContent = '💰 Total: $0';
-        } else {
-            let html = '<ul style="list-style: none; padding: 0;">';
-            let total = 0;
-            carrito.forEach((item, index) => {
-                total += item.precio * item.cantidad;
-                html += `<li style="display: flex; justify-content: space-between; background: #f2f7ff; margin: 0.5rem 0; padding: 0.8rem 1.2rem; border-radius: 50px; align-items: center; flex-wrap:wrap;">
-                            <span><strong>${item.nombre}</strong>  $${item.precio} x ${item.cantidad} = $${item.precio * item.cantidad}</span>
-                            <button class="btn-eliminar" data-index="${index}" style="background: #b71c2b; padding: 0.3rem 1rem; border: none; border-radius: 25px; color: white; cursor: pointer;">🗑️ quitar</button>
-                        </li>`;
-            });
-            html += '</ul>';
-            if (carritoListaDiv) carritoListaDiv.innerHTML = html;
-            if (totalSpan) totalSpan.textContent = `💰 Total: $${total}`;
-            document.querySelectorAll('.btn-eliminar').forEach(btn => {
-                btn.addEventListener('click', function(e) { eliminarDelCarrito(parseInt(this.getAttribute('data-index'))); });
-            });
-        }
-    }
-    function eliminarDelCarrito(index) {
-        if (carrito[index]?.cantidad > 1) carrito[index].cantidad -= 1;
-        else carrito.splice(index, 1);
-        actualizarCarritoUI();
-    }
-    function agregarProducto(nombre, precio) {
-        const existente = carrito.find(item => item.nombre === nombre);
-        if (existente) existente.cantidad += 1;
-        else carrito.push({ nombre, precio: Number(precio), cantidad: 1 });
-        actualizarCarritoUI();
-        alert(`✅ ${nombre} agregado al carrito`);
-    }
-    if (vaciarBtn) vaciarBtn.addEventListener('click', () => { carrito = []; actualizarCarritoUI(); });
-    botonesAgregar.forEach(btn => btn.addEventListener('click', function() { agregarProducto(this.getAttribute('data-nombre'), this.getAttribute('data-precio')); }));
-    if (pagarBtn) pagarBtn.addEventListener('click', () => {
-        const cantidad = carrito.reduce((acc,i)=>acc+i.cantidad,0);
-        if(pagarMensaje) pagarMensaje.innerHTML = cantidad===0 ? '❌ Carrito vacío.' : '✅ Pagado con éxito!';
-        if(pagarMensaje) pagarMensaje.style.color = cantidad===0 ? '#b71c2b' : '#0f588f';
+    const groups = new Map();
+    valid.forEach(d=>{ if (!groups.has(d.date)) groups.set(d.date, []); groups.get(d.date).push(d); });
+    const clean = [];
+    groups.forEach((arr, date)=>{
+      if (new Set(arr.map(d=>d.nums.join(','))).size > 1)
+        errs.push(`${fmtDate(date)}: aparece varias veces con números distintos.`);
+      else clean.push(arr[0]);
     });
-    actualizarCarritoUI();
+    mergeDraws(clean, errs, []);
+    if (!errs.length){ pasteEl.value = ''; addBtn.disabled = true; }
+  }
 
-    // Formulario cotizacion Bootstrap (validación original)
-    (function() {
-        const form = document.getElementById('formCotizacion');
-        const mensajeExito = document.getElementById('mensajeExito');
-        if (form) {
-            form.addEventListener('submit', function(event) {
-                event.preventDefault();
-                let isValid = true;
-                form.querySelectorAll('[required]').forEach(field => { if(!field.value.trim()) { field.classList.add('is-invalid'); isValid=false; } else field.classList.remove('is-invalid'); });
-                const emailField = document.getElementById('email');
-                if(emailField && emailField.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailField.value.trim())) { emailField.classList.add('is-invalid'); isValid=false; }
-                const terminosCheck = document.getElementById('terminos');
-                if(terminosCheck && !terminosCheck.checked) { terminosCheck.classList.add('is-invalid'); isValid=false; } else if(terminosCheck) terminosCheck.classList.remove('is-invalid');
-                if(isValid) { form.reset(); mensajeExito.classList.remove('d-none'); setTimeout(()=>mensajeExito.classList.add('d-none'),5000); mensajeExito.scrollIntoView({ behavior:'smooth', block:'center' }); }
-            });
-            form.querySelectorAll('input, select, textarea').forEach(f => f.addEventListener('input', function(){ this.classList.remove('is-invalid'); }));
-        }
-    })();
-
-    // Inicializacion
-    checkLoginAndRender();
-
-    // ========== NAVEGACIÓN POR SECCIONES ==========
-    const PAGES = ['inicio','inventario','carrito','pago','servicios','solicitud','info','contacto','formulario-bootstrap'];
-
-    function showPage(pageId) {
-        PAGES.forEach(id => {
-            const el = document.querySelector('[data-section="' + id + '"]');
-            if (el) el.style.display = (id === pageId) ? '' : 'none';
-        });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        // highlight active nav link
-        document.querySelectorAll('.nav-link').forEach(a => {
-            a.style.borderBottom = (a.getAttribute('data-page') === pageId) ? '2px solid #e74c3c' : '';
-            a.style.color = (a.getAttribute('data-page') === pageId) ? '#e74c3c' : '';
-        });
+  /* ----- desde RDLotto (API pública, CORS abierto) ----- */
+  const fetchBtn = $('#fetchBtn'), fetchStatus = $('#fetchStatus');
+  async function fetchDay(date){
+    const url = `${API}/results?date=${date}&game=${GAME_ID}`;
+    for (let attempt=0; attempt<3; attempt++){
+      const r = await fetch(url, {cache:'no-store'});
+      if (r.status === 429){
+        const wait = parseInt(r.headers.get('retry-after') || '5', 10);
+        await sleep(Math.min(isNaN(wait) ? 5 : wait, 30) * 1000);
+        continue;
+      }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      const d = (j.draws || []).find(x => x.game === GAME_ID && x.date === date);
+      if (!d) return {date, missing:true};
+      if (d.status !== 'verified') return {date, pending:true};
+      return {date, nums:(d.numbers || []).map(Number)};
     }
+    throw new Error('límite de consultas');
+  }
+  async function fetchFromRDLotto(){
+    const today = todayRD();
+    const have = new Set(history.map(d=>d.date));
+    const dates = [];
+    for (let i=0; i<FETCH_DAYS; i++){ const d = addDays(today, -i); if (!have.has(d)) dates.push(d); }
+    if (!dates.length){
+      msgEl.innerHTML = `<div class="ok">✓ Tu historial ya tiene todos los sorteos de los últimos ${FETCH_DAYS} días.</div>`;
+      msgEl.classList.add('show'); return;
+    }
+    fetchBtn.disabled = true;
+    const results = [], queue = [...dates]; let done = 0;
+    fetchStatus.textContent = `Consultando RDLotto… 0/${dates.length}`;
+    const worker = async ()=>{
+      while (queue.length){
+        const d = queue.shift();
+        try{ results.push(await fetchDay(d)); }
+        catch(e){ results.push({date:d, error:true}); }
+        done++; fetchStatus.textContent = `Consultando RDLotto… ${done}/${dates.length}`;
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    fetchBtn.disabled = false; fetchStatus.textContent = '';
 
-    document.querySelectorAll('.nav-link').forEach(a => {
-        a.addEventListener('click', function(e) {
-            e.preventDefault();
-            showPage(this.getAttribute('data-page'));
-        });
+    const valid = [], errs = [], info = [];
+    results.forEach(r=>{
+      if (!r.nums) return;
+      const e = validate({date:r.date, nums:r.nums});
+      if (e) errs.push(`${fmtDate(r.date)} (RDLotto): ${e}.`);
+      else valid.push({date:r.date, nums:[...r.nums].sort((a,b)=>a-b)});
+    });
+    const fails = results.filter(r=>r.error);
+    if (fails.length === results.length)
+      errs.push('No pude conectar con RDLotto (revisa tu internet). Puedes abrir el historial y pegarlo abajo.');
+    else if (fails.length)
+      errs.push(`${fails.length} día(s) no respondieron (${fails.map(r=>fmtDate(r.date)).join(', ')}). Vuelve a darle al botón.`);
+    const pend = results.filter(r=>r.pending).map(r=>fmtDate(r.date));
+    if (pend.length) info.push(`Aún sin confirmar, no se guardaron: ${pend.join(', ')}.`);
+    if (results.some(r=>r.missing && r.date===today)) info.push('El sorteo de hoy todavía no está publicado.');
+    const miss = results.filter(r=>r.missing && r.date!==today).map(r=>fmtDate(r.date));
+    if (miss.length) info.push(`Sin sorteo publicado: ${miss.join(', ')}.`);
+    mergeDraws(valid, errs, info);
+  }
+
+  /* ===== MODELO DEL HISTORIAL ===== */
+  function model(draws){
+    const D = draws.length, N = MAX_NUM + 1;
+    const freq = Array(N).fill(0), score = Array(N).fill(0), absence = Array(N).fill(D);
+    draws.forEach((d,i)=>{
+      const w = Math.pow(DECAY, i);
+      d.nums.forEach(n=>{ freq[n]++; score[n] += w; if (absence[n] === D) absence[n] = i; });
+    });
+    return {D, freq, score, absence};
+  }
+
+  /* ===== GENERADOR ÚNICO (determinístico) =====
+     10 jugadas × 10 = 100 casillas para 84 números:
+       • los 84 números entran al menos una vez (cobertura total);
+       • los 16 con más presencia reciente (ponderada) entran dos veces;
+       • cada número doble va en un PAR DE JUGADAS distinto,
+         así dos jugadas nunca comparten más de 1 número;
+       • el resto se reparte alternando jugadas para que cada una
+         tenga números de todo el tablero.                               */
+  function generate(m){
+    const all = []; for (let n=1; n<=MAX_NUM; n++) all.push(n);
+    const rank = [...all].sort((a,b)=> m.score[b]-m.score[a] || m.freq[b]-m.freq[a] || a-b);
+    const extra = Math.max(0, Math.min(LINES*PICK - MAX_NUM, LINES*(LINES-1)/2));
+    const doubles = rank.slice(0, extra).sort((a,b)=>a-b);
+    const dSet = new Set(doubles);
+
+    const edges = [];
+    for (let off=1; edges.length<extra && off<=Math.floor(LINES/2); off++){
+      for (let i=0; i<LINES && edges.length<extra; i++){
+        if (off*2 === LINES && i >= LINES/2) continue;
+        edges.push([i, (i+off) % LINES]);
+      }
+    }
+    const gcd = (a,b)=> b ? gcd(b, a%b) : a;
+    let stride = 1;
+    if (extra > 2){ stride = Math.max(2, Math.round(extra*0.37)); while (gcd(stride, extra) !== 1) stride++; }
+
+    const lines = Array.from({length:LINES}, ()=>[]);
+    doubles.forEach((n,k)=>{ const [a,b] = edges[(k*stride) % extra]; lines[a].push(n); lines[b].push(n); });
+
+    const singles = all.filter(n=>!dSet.has(n));
+    let p = 0;
+    singles.forEach(n=>{
+      for (let t=0; t<LINES; t++){
+        const li = p % LINES; p++;
+        if (lines[li].length < PICK){ lines[li].push(n); break; }
+      }
     });
 
-    // Mostrar inicio por defecto
-    showPage('inicio');
+    lines.forEach(l=>l.sort((a,b)=>a-b));
+    return {lines, doubles:dSet, extra};
+  }
+
+  function portfolioMetrics(lines){
+    const cover = new Set(); lines.forEach(a=>a.forEach(n=>cover.add(n)));
+    let maxOv = 0;
+    for (let i=0;i<lines.length;i++) for (let j=i+1;j<lines.length;j++){
+      const A = new Set(lines[i]); const ov = lines[j].filter(n=>A.has(n)).length;
+      if (ov > maxOv) maxOv = ov;
+    }
+    const keys = lines.map(l=>l.join(','));
+    return {cover:cover.size, maxOv, dup: keys.length - new Set(keys).size};
+  }
+
+  /* ===== RENDER ===== */
+  function renderStatic(){
+    $('#rangeChip').innerHTML = `Eliges <b>${PICK} de ${MAX_NUM}</b> · salen <b>${PER_DRAW}</b>`;
+    $('#prizes').innerHTML = PRIZE_ROWS.map(([h,label,cls])=>
+      `<div class="prize ${cls||''}"><span class="hits">${label}</span><span class="amt">${money(prizeFor(h))}</span></div>`).join('');
+  }
+
+  function run(){
+    if (!history.length){
+      ['#summarySection','#results','#verifySection','#heatSection'].forEach(s=>$(s).classList.add('hidden'));
+      lastPlays = []; return;
+    }
+    const m = model(history);
+    const g = generate(m);
+    lastPlays = g.lines;
+    renderSummary(m);
+    renderPlays(g);
+    renderPortfolioStats(g.lines);
+    renderHeat(m.freq);
+    $('#basedOn').textContent = `Basadas en ${history.length} sorteo(s), hasta el ${fmtDate(history[0].date)}`;
+    $('#playsNote').innerHTML = `Cada número del 01 al ${MAX_NUM} está en al menos una jugada. Los <b style="color:var(--gold)">dorados</b> son los ${g.extra} con más presencia reciente y van en 2 jugadas. Dos jugadas nunca comparten más de 1 número.`;
+    $('#verifySection').classList.remove('hidden');
+    $('#verifyResults').classList.add('hidden');
+    updateDrawStatus();
+  }
+
+  function renderHistory(){
+    const info = $('#histInfo'), list = $('#histList'), gap = $('#histGap');
+    if (!history.length){
+      info.textContent = 'Todavía no hay sorteos guardados.';
+      list.innerHTML = ''; list.classList.add('hidden');
+      gap.classList.add('hidden'); $('#clearAll').classList.add('hidden');
+      return;
+    }
+    const oldest = history[history.length-1].date, newest = history[0].date;
+    info.innerHTML = `<b>${history.length}</b> sorteo(s) · del ${fmtDate(oldest)} al ${fmtDate(newest)}`;
+    const faltan = (dayNum(newest) - dayNum(oldest) + 1) - history.length;
+    if (faltan > 0){
+      gap.textContent = `Ojo: faltan ${faltan} día(s) dentro de ese rango. Dale a "Traer resultados de RDLotto" para completarlos.`;
+      gap.classList.remove('hidden');
+    } else gap.classList.add('hidden');
+    list.innerHTML = history.map(d=>
+      `<div class="hrow"><span class="hd">${fmtDate(d.date)}</span><span class="hn">${d.nums.map(pad).join(' ')}</span><button class="x" data-date="${d.date}" title="Eliminar este sorteo">✕</button></div>`
+    ).join('');
+    list.classList.remove('hidden');
+    $('#clearAll').classList.remove('hidden');
+  }
+
+  function renderSummary(m){
+    const idx = []; for (let n=1;n<=MAX_NUM;n++) idx.push(n);
+    const hot = [...idx].sort((a,b)=> m.score[b]-m.score[a] || a-b).slice(0,10);
+    const cold = [...idx].sort((a,b)=> m.absence[b]-m.absence[a] || m.freq[a]-m.freq[b] || a-b).slice(0,10);
+    const esperado = m.D * PER_DRAW / MAX_NUM;
+    $('#summary').innerHTML =
+      `<div class="sum-grid">
+        <div class="stat"><div class="lbl">Sorteos analizados</div><div class="val">${m.D}</div></div>
+        <div class="stat"><div class="lbl">Frecuencia esperada</div><div class="val">${esperado.toFixed(1)}</div><div class="note" style="margin:4px 0 0">veces que sale cada número, en promedio, por puro azar</div></div>
+      </div>
+      <div class="mini-title">🔥 Más presencia reciente</div>
+      <div class="mini-balls">${hot.map(n=>`<span class="mb hot">${pad(n)}</span>`).join('')}</div>
+      <div class="mini-title">❄️ Más sorteos sin salir</div>
+      <div class="mini-balls">${cold.map(n=>`<span class="mb cold">${pad(n)}</span>`).join('')}</div>
+      <p class="note" style="margin-top:14px">Que unos números salgan más que otros en ${m.D} sorteo(s) es variación normal del azar. Ni los "calientes" tienen más probabilidad mañana, ni los "atrasados" están obligados a salir.</p>`;
+    $('#summarySection').classList.remove('hidden');
+  }
+
+  function renderPlays(g){
+    const box = $('#plays'); box.innerHTML = '';
+    g.lines.forEach((nums,i)=>{
+      const row = document.createElement('div'); row.className = 'play anim';
+      row.innerHTML = `<div class="play-no">${i+1}</div>`;
+      const body = document.createElement('div'); body.className = 'play-body';
+      body.innerHTML = `<div class="play-tag">Jugada ${i+1}</div>`;
+      const balls = document.createElement('div'); balls.className = 'balls';
+      nums.forEach((n,k)=>{
+        const b = document.createElement('div');
+        b.className = 'ball' + (g.doubles.has(n) ? ' hot' : '');
+        b.textContent = pad(n);
+        b.style.animationDelay = (k*0.03) + 's';
+        balls.appendChild(b);
+      });
+      body.appendChild(balls); row.appendChild(body);
+      const cp = document.createElement('button'); cp.className = 'copy'; cp.title = 'Copiar'; cp.innerHTML = '&#128203;';
+      cp.onclick = ()=>{
+        copyText(nums.map(pad).join(' '));
+        cp.classList.add('done'); cp.innerHTML = '&#10003;';
+        setTimeout(()=>{ cp.classList.remove('done'); cp.innerHTML = '&#128203;'; }, 1200);
+      };
+      row.appendChild(cp);
+      box.appendChild(row);
+    });
+    $('#results').classList.remove('hidden');
+  }
+
+  function renderPortfolioStats(lines){
+    const m = portfolioMetrics(lines);
+    $('#portfolioStats').innerHTML =
+      `<div class="stat"><div class="lbl">Cobertura</div><div class="val">${m.cover}<span style="font-size:1rem;color:var(--muted)">/${MAX_NUM}</span></div><div class="note" style="margin:4px 0 0">números distintos jugados</div></div>
+       <div class="stat"><div class="lbl">Solape máximo</div><div class="val">${m.maxOv}</div><div class="note" style="margin:4px 0 0">números en común entre 2 jugadas</div></div>
+       <div class="stat"><div class="lbl">Jugadas repetidas</div><div class="val">${m.dup}</div><div class="note" style="margin:4px 0 0">idénticas</div></div>`;
+  }
+
+  function renderHeat(freq){
+    let max = 0; for (let n=1;n<=MAX_NUM;n++) max = Math.max(max, freq[n]);
+    const heat = $('#heat'); heat.innerHTML = '';
+    for (let n=1;n<=MAX_NUM;n++){
+      const t = max ? freq[n]/max : 0;
+      const cell = document.createElement('div'); cell.className = 'hcell';
+      cell.style.background = t===0 ? 'var(--cold)' : `hsl(45deg ${Math.round(30+t*55)}% ${Math.round(20+t*38)}%)`;
+      cell.style.color = t>0.55 ? '#241800' : '#c3ccea';
+      cell.innerHTML = pad(n) + (freq[n] ? `<span class="f">${freq[n]}</span>` : '');
+      heat.appendChild(cell);
+    }
+    $('#heatSection').classList.remove('hidden');
+  }
+
+  /* ===== VERIFICACIÓN ===== */
+  function renderChecks(totalsBox, checksBox, plays, drawNums){
+    const drawSet = new Set(drawNums);
+    let totalWin = 0, winners = 0, best = {hits:-1, idx:0};
+    checksBox.innerHTML = '';
+    plays.forEach((play,i)=>{
+      const hits = play.filter(n=>drawSet.has(n)).length;
+      const prize = prizeFor(hits);
+      if (prize > 0){ totalWin += prize; winners++; }
+      if (hits > best.hits) best = {hits, idx:i+1};
+      const row = document.createElement('div'); row.className = 'check' + (prize>0 ? ' prized' : '');
+      row.innerHTML =
+        `<div class="cno">${i+1}</div>
+         <div class="cballs">${play.map(n=>`<div class="cb${drawSet.has(n)?' hit':''}">${pad(n)}</div>`).join('')}</div>
+         <div class="cmeta"><div class="chits">${hits} aciertos</div><div class="cprize">${prize>0?money(prize):'—'}</div></div>`;
+      checksBox.appendChild(row);
+    });
+    totalsBox.innerHTML =
+      `<div class="tot"><div class="lbl">Jugadas premiadas</div><div class="val">${winners} / ${plays.length}</div></div>
+       <div class="tot"><div class="lbl">Mejor jugada</div><div class="val">#${best.idx} · ${best.hits}</div></div>
+       <div class="tot win${totalWin===0?' zero':''}"><div class="lbl">Total ganado · costo aprox. ${money(plays.length*25)}</div><div class="val">${money(totalWin)}</div></div>`;
+  }
+
+  function renderAutoCheck(plays, base, draw){
+    $('#autoSub').textContent = `Las jugadas que tenías (basadas en el historial hasta el ${fmtDate(base)}) contra el sorteo del ${fmtDate(draw.date)}.`;
+    renderChecks($('#autoTotals'), $('#autoChecks'), plays, draw.nums);
+    $('#autoSection').classList.remove('hidden');
+  }
+
+  const drawEl = $('#draw'), verifyBtn = $('#verifyBtn'), drawStatus = $('#drawStatus');
+  function parseDraw(){
+    const out = [];
+    drawEl.value.split(/\r?\n/).forEach(raw=>{ if (raw.trim()) out.push(...processLine(raw).nums); });
+    return out;
+  }
+  function updateDrawStatus(){
+    const d = parseDraw();
+    if (!d.length){
+      drawStatus.className = 'status'; drawStatus.textContent = 'Esperando el resultado del sorteo.';
+      verifyBtn.disabled = true; return;
+    }
+    const err = validate({date:'x', nums:d});
+    if (err){
+      drawStatus.className = 'status warn'; drawStatus.textContent = 'El resultado ' + err + '.';
+      verifyBtn.disabled = true;
+    } else {
+      drawStatus.className = 'status'; drawStatus.innerHTML = `<b>${PER_DRAW}</b> números correctos. Listo para verificar.`;
+      verifyBtn.disabled = !lastPlays.length;
+    }
+  }
+  function verify(){
+    if (!lastPlays.length) return;
+    renderChecks($('#totals'), $('#checks'), lastPlays, parseDraw());
+    $('#verifyResults').classList.remove('hidden');
+    $('#verifyResults').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  /* ===== COPIAR ===== */
+  function copyText(t){
+    if (navigator.clipboard) navigator.clipboard.writeText(t).catch(()=>fallbackCopy(t));
+    else fallbackCopy(t);
+  }
+  function fallbackCopy(t){
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
+    ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta);
+  }
+
+  /* ===== EVENTOS ===== */
+  fetchBtn.addEventListener('click', fetchFromRDLotto);
+  pasteEl.addEventListener('input', ()=>{ addBtn.disabled = !pasteEl.value.trim(); });
+  addBtn.addEventListener('click', addFromPaste);
+  $('#histList').addEventListener('click', e=>{
+    const b = e.target.closest('.x'); if (!b) return;
+    if (!confirm(`¿Eliminar el sorteo del ${fmtDate(b.dataset.date)}?`)) return;
+    history = history.filter(d=>d.date !== b.dataset.date);
+    save(); renderHistory(); $('#autoSection').classList.add('hidden'); run();
+  });
+  $('#clearAll').addEventListener('click', ()=>{
+    if (!confirm('¿Borrar TODO el historial guardado?')) return;
+    history = []; save(); renderHistory();
+    $('#autoSection').classList.add('hidden'); msgEl.classList.remove('show'); run();
+  });
+  drawEl.addEventListener('input', updateDrawStatus);
+  verifyBtn.addEventListener('click', verify);
+  $('#copyAll').addEventListener('click', ()=>{
+    copyText(lastPlays.map((l,i)=>`Jugada ${i+1}: ` + l.map(pad).join(' ')).join('\n'));
+    const btn = $('#copyAll'), old = btn.textContent; btn.textContent = '¡Copiadas!';
+    setTimeout(()=>btn.textContent = old, 1300);
+  });
+
+  /* ===== INICIO ===== */
+  renderStatic();
+  load();
+  renderHistory();
+  run();
+})();
 </script>
-
-<!-- Modal de términos Bootstrap (estructura original) -->
-<div class="modal fade" id="terminosModal" tabindex="-1" aria-labelledby="terminosModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header bg-primary text-white"><h5 class="modal-title">📋 Términos y condiciones</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><h6>1. Tratamiento de datos</h6><p>Sus datos serán tratados con fines comerciales...</p><h6>2. Confidencialidad</h6><p>DK Protech garantiza la confidencialidad...</p><h6>3. Respuesta</h6><p>Respuesta en 24h hábiles.</p><h6>4. Cotizaciones</h6><p>Sin compromiso, validez 30 días.</p><hr><p class="text-muted small">Última actualización: Abril 2026</p></div><div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Aceptar</button></div></div></div>
-</div>
-
-<!-- Scripts Bootstrap (necesario para el modal y responsividad) -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-
-<link rel="stylesheet" href="estilo.css">
-
 </body>
 </html>
