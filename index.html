@@ -205,7 +205,7 @@
     <span class="eyebrow">Analizador de jugadas · Leidsa</span>
     <h1>SÚPER <span class="kino">KINO TV</span></h1>
     <div class="rule"></div>
-    <p class="lede">Trae los resultados de RDLotto con un clic (o pégalos). La app guarda tu historial, descarta duplicados y errores, y arma 10 jugadas que cubren todo el tablero. Mismo historial → mismas jugadas.</p>
+    <p class="lede">Trae los resultados de RDLotto con un clic (o pégalos). La app guarda tu historial, descarta duplicados y errores, y arma 10 jugadas por capas de frecuencia que cubren todo el tablero. Mismo historial → mismas jugadas.</p>
     <div class="schedule">
       <span class="chip">Sorteos <b>Lun–Sáb 8:55 PM</b></span>
       <span class="chip"><b>Dom 3:55 PM</b></span>
@@ -217,9 +217,9 @@
   <!-- PREMIOS -->
   <section class="card">
     <div class="card-head"><span class="num-tag">$</span><h2>Premios por aciertos</h2></div>
-    <p class="card-sub">Tus 10 números contra los 20 sorteados. Los montos son fijos, no se reparten.</p>
+    <p class="card-sub">Tus 10 números contra los 20 sorteados. Montos de referencia publicados por portales de lotería.</p>
     <div class="prizes" id="prizes"></div>
-    <p class="note">Costo aprox. RD$25 por jugada. Las fuentes no coinciden en algunos montos (por ejemplo, 5 aciertos aparece como RD$60 o RD$80, y 6 aciertos como RD$100 o RD$300). Confirma los montos vigentes con Leidsa antes de reclamar.</p>
+    <p class="note">Costo aprox. RD$25 por jugada. Las fuentes no coinciden en algunos puntos: unas dicen que el premio mayor es fijo para cada ganador y otras que se reparte entre los ganadores; también varían los montos de 0, 5 y 6 aciertos. Confirma los montos vigentes con Leidsa antes de reclamar.</p>
   </section>
 
   <!-- PASO 1: AGREGAR -->
@@ -319,7 +319,7 @@ domingo 06 diciembre 2026
   const PER_DRAW   = 20;   // números que salen en cada sorteo
   const LINES      = 10;   // jugadas que genera la app
   const PICK       = 10;   // números por jugada
-  const DECAY      = 0.95; // peso de cada sorteo hacia atrás (el más reciente pesa más)
+  const DECAY      = 0.95; // peso de cada sorteo hacia atrás (desempate: el más reciente pesa más)
   const FETCH_DAYS = 30;   // días que el botón de RDLotto mantiene completos
   const STORE      = 'kinotv_historial_v2';
 
@@ -573,49 +573,64 @@ domingo 06 diciembre 2026
       const w = Math.pow(DECAY, i);
       d.nums.forEach(n=>{ freq[n]++; score[n] += w; if (absence[n] === D) absence[n] = i; });
     });
-    return {D, freq, score, absence};
+    return {D, freq, score, absence, last: D ? [...draws[0].nums] : []};
   }
 
-  /* ===== GENERADOR ÚNICO (determinístico) =====
-     10 jugadas × 10 = 100 casillas para 84 números:
-       • los 84 números entran al menos una vez (cobertura total);
-       • los 16 con más presencia reciente (ponderada) entran dos veces;
-       • cada número doble va en un PAR DE JUGADAS distinto,
-         así dos jugadas nunca comparten más de 1 número;
-       • el resto se reparte alternando jugadas para que cada una
-         tenga números de todo el tablero.                               */
+  /* ===== GENERADOR POR CAPAS DE FRECUENCIA (determinístico) =====
+     1) Se ordenan los 84 números del más salido al menos salido
+        (empates: pesa más el que salió más reciente; luego el número menor).
+     2) Jugadas 1–8: se reparten en ese orden, 10 por jugada
+        (calientes → fríos). Cubren 80 números.
+     3) Jugada 9: los que sobran (los más fríos) + los más salidos
+        hasta completar 10. Con esto se cubren los 84.
+     4) Jugada 10: los números del último sorteo que más han salido.   */
   function generate(m){
     const all = []; for (let n=1; n<=MAX_NUM; n++) all.push(n);
-    const rank = [...all].sort((a,b)=> m.score[b]-m.score[a] || m.freq[b]-m.freq[a] || a-b);
-    const extra = Math.max(0, Math.min(LINES*PICK - MAX_NUM, LINES*(LINES-1)/2));
-    const doubles = rank.slice(0, extra).sort((a,b)=>a-b);
-    const dSet = new Set(doubles);
+    const rank = [...all].sort((a,b)=> m.freq[b]-m.freq[a] || m.score[b]-m.score[a] || a-b);
+    const E = m.D * PER_DRAW / MAX_NUM;   // frecuencia esperada por azar
 
-    const edges = [];
-    for (let off=1; edges.length<extra && off<=Math.floor(LINES/2); off++){
-      for (let i=0; i<LINES && edges.length<extra; i++){
-        if (off*2 === LINES && i >= LINES/2) continue;
-        edges.push([i, (i+off) % LINES]);
-      }
+    const layerTag = l => {
+      const f = l.map(n=>m.freq[n]);
+      const lo = Math.min(...f), hi = Math.max(...f);
+      const r = E ? (f.reduce((a,b)=>a+b,0)/f.length) / E : 1;
+      const name = r>=1.25 ? 'Calientes' : r>=1.05 ? 'Arriba del promedio'
+                 : r>=0.92 ? 'En el promedio' : r>=0.70 ? 'Fríos' : 'Muy fríos';
+      return `${name} · salieron ${lo===hi ? lo : lo+'–'+hi} veces`;
+    };
+
+    const lines = [], tags = [];
+
+    // Jugadas 1–8: capas de frecuencia
+    const layers = Math.min(Math.floor(MAX_NUM / PICK), LINES);
+    for (let i=0; i<layers; i++){
+      const l = rank.slice(i*PICK, (i+1)*PICK);
+      lines.push(l);
+      tags.push(i===0 ? `Los ${PICK} más salidos · ` + layerTag(l).split(' · ')[1] : layerTag(l));
     }
-    const gcd = (a,b)=> b ? gcd(b, a%b) : a;
-    let stride = 1;
-    if (extra > 2){ stride = Math.max(2, Math.round(extra*0.37)); while (gcd(stride, extra) !== 1) stride++; }
 
-    const lines = Array.from({length:LINES}, ()=>[]);
-    doubles.forEach((n,k)=>{ const [a,b] = edges[(k*stride) % extra]; lines[a].push(n); lines[b].push(n); });
+    // Jugada 9: los más fríos que sobran + los más salidos
+    const leftover = rank.slice(layers*PICK, layers*PICK + PICK);
+    if (lines.length < LINES && leftover.length){
+      const l = [...leftover];
+      for (const n of rank){ if (l.length >= PICK) break; if (!l.includes(n)) l.push(n); }
+      lines.push(l);
+      tags.push(`Los ${leftover.length} más fríos + los ${PICK-leftover.length} más salidos`);
+    }
 
-    const singles = all.filter(n=>!dSet.has(n));
-    let p = 0;
-    singles.forEach(n=>{
-      for (let t=0; t<LINES; t++){
-        const li = p % LINES; p++;
-        if (lines[li].length < PICK){ lines[li].push(n); break; }
-      }
-    });
+    // Jugada 10: del último sorteo, los que más han salido
+    if (lines.length < LINES && m.last.length){
+      const pos = new Map(rank.map((n,i)=>[n,i]));
+      lines.push([...m.last].sort((a,b)=>pos.get(a)-pos.get(b)).slice(0, PICK));
+      tags.push('Salieron en el último sorteo y están entre los más salidos');
+    }
+
+    // Dorados = números que aparecen en más de una jugada
+    const count = new Map();
+    lines.forEach(l=>l.forEach(n=>count.set(n, (count.get(n)||0) + 1)));
+    const doubles = new Set([...count].filter(([,c])=>c>1).map(([n])=>n));
 
     lines.forEach(l=>l.sort((a,b)=>a-b));
-    return {lines, doubles:dSet, extra};
+    return {lines, tags, doubles, extra: doubles.size};
   }
 
   function portfolioMetrics(lines){
@@ -649,7 +664,7 @@ domingo 06 diciembre 2026
     renderPortfolioStats(g.lines);
     renderHeat(m.freq);
     $('#basedOn').textContent = `Basadas en ${history.length} sorteo(s), hasta el ${fmtDate(history[0].date)}`;
-    $('#playsNote').innerHTML = `Cada número del 01 al ${MAX_NUM} está en al menos una jugada. Los <b style="color:var(--gold)">dorados</b> son los ${g.extra} con más presencia reciente y van en 2 jugadas. Dos jugadas nunca comparten más de 1 número.`;
+    $('#playsNote').innerHTML = `Cada número del 01 al ${MAX_NUM} está en al menos una jugada. Jugadas 1–8: del más salido al menos salido. Jugada 9: los más fríos que sobran + los más salidos. Jugada 10: los del último sorteo que más han salido. Los <b style="color:var(--gold)">dorados</b> (${g.extra}) están en más de una jugada.`;
     $('#verifySection').classList.remove('hidden');
     $('#verifyResults').classList.add('hidden');
     updateDrawStatus();
@@ -679,7 +694,7 @@ domingo 06 diciembre 2026
 
   function renderSummary(m){
     const idx = []; for (let n=1;n<=MAX_NUM;n++) idx.push(n);
-    const hot = [...idx].sort((a,b)=> m.score[b]-m.score[a] || a-b).slice(0,10);
+    const hot = [...idx].sort((a,b)=> m.freq[b]-m.freq[a] || m.score[b]-m.score[a] || a-b).slice(0,10);
     const cold = [...idx].sort((a,b)=> m.absence[b]-m.absence[a] || m.freq[a]-m.freq[b] || a-b).slice(0,10);
     const esperado = m.D * PER_DRAW / MAX_NUM;
     $('#summary').innerHTML =
@@ -687,7 +702,7 @@ domingo 06 diciembre 2026
         <div class="stat"><div class="lbl">Sorteos analizados</div><div class="val">${m.D}</div></div>
         <div class="stat"><div class="lbl">Frecuencia esperada</div><div class="val">${esperado.toFixed(1)}</div><div class="note" style="margin:4px 0 0">veces que sale cada número, en promedio, por puro azar</div></div>
       </div>
-      <div class="mini-title">🔥 Más presencia reciente</div>
+      <div class="mini-title">🔥 Más salidos</div>
       <div class="mini-balls">${hot.map(n=>`<span class="mb hot">${pad(n)}</span>`).join('')}</div>
       <div class="mini-title">❄️ Más sorteos sin salir</div>
       <div class="mini-balls">${cold.map(n=>`<span class="mb cold">${pad(n)}</span>`).join('')}</div>
@@ -701,7 +716,7 @@ domingo 06 diciembre 2026
       const row = document.createElement('div'); row.className = 'play anim';
       row.innerHTML = `<div class="play-no">${i+1}</div>`;
       const body = document.createElement('div'); body.className = 'play-body';
-      body.innerHTML = `<div class="play-tag">Jugada ${i+1}</div>`;
+      body.innerHTML = `<div class="play-tag">Jugada ${i+1}${g.tags && g.tags[i] ? ' · ' + g.tags[i] : ''}</div>`;
       const balls = document.createElement('div'); balls.className = 'balls';
       nums.forEach((n,k)=>{
         const b = document.createElement('div');
